@@ -4,13 +4,14 @@ import 'package:expense_tracker/models/category_model.dart';
 import 'package:expense_tracker/models/expense_model.dart';
 import 'package:expense_tracker/viewmodels/category_viewmodel.dart';
 import 'package:expense_tracker/viewmodels/expense_viewmodel.dart';
+import 'package:expense_tracker/viewmodels/viewmodel.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 class AddExpenseBottomSheet extends StatefulWidget {
   final Expense? expense;
-  final int? expenseId;
+  final String? expenseId;
   const AddExpenseBottomSheet({super.key, this.expense, this.expenseId});
 
   @override
@@ -201,18 +202,18 @@ class _AddExpenseBottomSheetState extends State<AddExpenseBottomSheet> {
 
   void _saveExpense() {
     if(_formKey.currentState!.validate()) {
-      final viewModel = Provider.of<ExpenseViewModel>(context, listen: false);
-      int id = viewModel.generateId();
+      final viewModel = Provider.of<ViewModel>(context, listen: false);
+
       
       final expense = Expense(
-        id: id, 
+        id: widget.expense?.id,
         name: _nameController.text, 
         amount: double.tryParse(_amountController.text) ?? 0.0, 
         category: _selectedCategory.name, 
         date: _selectedDate); 
 
         if (widget.expenseId != null) {
-          viewModel.updateExpense(widget.expenseId!, expense);
+          viewModel.editExpense(expense);
         } else {
           viewModel.addExpense(expense);
         }
@@ -221,7 +222,7 @@ class _AddExpenseBottomSheetState extends State<AddExpenseBottomSheet> {
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Successfully added expense!'),
+            content: widget.expenseId == null ? Text('Successfully added expense!') : Text('Successfully edited expense!'),
             backgroundColor: AppColors.secondary,)
         );
         

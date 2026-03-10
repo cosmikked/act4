@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "343755226040",
+    "project_id": "smart-expense-tracker-e7698",
+    "storage_bucket": "smart-expense-tracker-e7698.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:343755226040:android:7228a7f21ad204dd7d6d4d",
+        "android_client_info": {
+          "package_name": "com.example.expense_tracker"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBQN-b_aiMs7_qq0KROTjkfQ6gGH8flkPA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

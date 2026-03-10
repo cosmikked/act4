@@ -11,6 +11,7 @@ import 'package:expense_tracker/models/category_model.dart';
 import 'package:expense_tracker/constants/app_colors.dart';
 import 'package:expense_tracker/models/expense_model.dart';
 import 'package:expense_tracker/viewmodels/expense_viewmodel.dart';
+import 'package:expense_tracker/viewmodels/viewmodel.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
@@ -43,11 +44,27 @@ class _HomePageState extends State<HomePage> {
         // ],
       ),
       body: SafeArea(
-        child: Consumer<ExpenseViewModel>(
-          builder: (context, viewModel, child) {
+        child: StreamBuilder<List<Expense>>(
+          stream: Provider.of<ViewModel>(context).expensesStream,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return Center(child: CircularProgressIndicator());
+            }
+
+            if (snapshot.hasError) {
+              return Center(child: Text('Error: ${snapshot.error}'));
+            }
+
             // fetches the expenses based on the selected category
-            final expenses = selectedCategory == null ? viewModel.expenses : viewModel.getExpensesByCategory(selectedCategory!);
-            final totalSpent = viewModel.getTotal(selectedCategory);
+            final allExpenses = snapshot.data ?? [];
+            final expenses = selectedCategory == null 
+              ? allExpenses 
+              : allExpenses.where((e) => e.category == selectedCategory).toList();
+
+            final totalSpent = expenses.fold<double>(
+            0, 
+            (sum, expense) => sum + expense.amount,
+            );
         
             return Column(
               children: [
@@ -95,8 +112,8 @@ class _HomePageState extends State<HomePage> {
                               DeleteIcon(
                                 onPressed: (context) => _confirmDelete(
                                   buildContext, 
-                                  context.read<ExpenseViewModel>(), 
-                                  item.id
+                                  context.read<ViewModel>(), 
+                                  item.id!
                                 ),
                               )
                             ],
@@ -120,7 +137,7 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-    void showAddExpenseSheet(BuildContext context, {int? expenseId, Expense? expense}) {
+    void showAddExpenseSheet(BuildContext context, {String? expenseId, Expense? expense}) {
     showModalBottomSheet(
       context: context,
       isDismissible: false,
@@ -135,8 +152,8 @@ class _HomePageState extends State<HomePage> {
   // confirmation dialog before deleting
   Future<void> _confirmDelete(
     BuildContext context,
-    ExpenseViewModel viewModel,
-    int id,
+    ViewModel viewModel,
+    String id,
   ) async {
     final bool? confirmed = await showDialog(
       context: context,

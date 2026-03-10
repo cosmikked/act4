@@ -1,21 +1,23 @@
+import 'package:expense_tracker/firebase_options.dart';
+import 'package:expense_tracker/viewmodels/viewmodel.dart';
+import 'package:flutter/material.dart';
 import 'package:expense_tracker/viewmodels/category_viewmodel.dart';
 import 'package:expense_tracker/viewmodels/expense_viewmodel.dart';
 import 'package:expense_tracker/views/homepage.dart';
 import 'package:expense_tracker/constants/app_colors.dart';
-import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:firebase_core/firebase_core.dart';
 
-void main() {
-  runApp(
-    ChangeNotifierProvider(
-      create: (context) {
-        final viewModel = ExpenseViewModel();
-        viewModel.initialExpenses();
-        return viewModel;
-      },
-      child: const MyApp())
-    )
-  ;
+
+void main() async{
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+  runApp(Provider<ViewModel>(
+    create: (context) => ViewModel(),
+    child: const MyApp()
+    ));
 }
 
 class MyApp extends StatelessWidget {
